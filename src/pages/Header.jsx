@@ -1,9 +1,23 @@
-import { Menu, X, Sun, Zap } from 'lucide-react';
+import { LuMenu, LuX, LuZap, LuDroplets } from 'react-icons/lu';
 import NavButton from '../components/NavButton';
 import { sections } from '../data/data';
 import { useTheme } from '../context/ThemeContext';
 import { themes } from '../context/ThemeContext';
 import Logo from '../assets/Logo';
+
+const themeOrder = ['synthwave', 'ocean'];
+
+const themeIcons = {
+  synthwave: LuZap,
+  ocean: LuDroplets
+};
+
+const activeThemeClasses = {
+  synthwave: 'before:bg-pink-600 before:border-pink-400 text-white',
+  ocean: 'before:bg-sky-300 before:border-sky-200 text-[#06121f]'
+};
+
+const inactiveThemeClasses = 'text-gray-400 before:border-gray-700 hover:before:bg-gray-800 transition-colors';
 
 const Header = ({ activeSection, isMenuOpen, setIsMenuOpen, scrollToSection }) => {
   const handleLogoClick = () => {
@@ -13,7 +27,7 @@ const Header = ({ activeSection, isMenuOpen, setIsMenuOpen, scrollToSection }) =
   const { theme, setTheme } = useTheme();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-800">
+    <nav className={`fixed top-0 left-0 right-0 z-50 text-white backdrop-blur-sm transition-colors duration-300 ${theme === 'ocean' ? 'bg-[#06121f]/95' : 'bg-gray-900/95'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo only */}
@@ -34,38 +48,40 @@ const Header = ({ activeSection, isMenuOpen, setIsMenuOpen, scrollToSection }) =
               />
             ))}
             <div className="flex items-center space-x-2">
-              {['default', 'synthwave'].map((id) => (
-                <button
-                  key={id}
-                  onClick={() => setTheme(id)}
-                  className={`p-2 rounded-lg border transition-all duration-300
-                    ${theme === id
-                      ? id === 'default'
-                        ? 'bg-blue-600 text-white border-blue-400'
-                        : 'bg-pink-600 text-white border-pink-400'
-                      : 'text-gray-400 border-gray-700 hover:bg-gray-800'}
-                    `}
-                  title={themes[id].label}
-                >
-                  {id === 'default' ? <Sun size={18} /> : <Zap size={18} />}
-                </button>
-              ))}
+              {themeOrder.map((id) => {
+                const isActive = theme === id;
+                const Icon = themeIcons[id];
+
+                return (
+                  <button
+                    key={id}
+                    onClick={() => setTheme(id)}
+                    className={`slant p-2 before:border ${isActive ? activeThemeClasses[id] : inactiveThemeClasses}`}
+                    title={themes[id].label}
+                    aria-pressed={isActive}
+                  >
+                    <Icon size={18} />
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-2 rounded-lg hover:bg-gray-700 transition-colors"
+            className="md:hidden p-2 rounded-lg hover:bg-gray-700 text-white transition-colors"
+            aria-expanded={isMenuOpen}
+            aria-label="Toggle menu"
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMenuOpen ? <LuX size={24} /> : <LuMenu size={24} />}
           </button>
         </div>
       </div>
 
       {/* Mobile Navigation */}
       <div className={
-        `md:hidden bg-gray-800 border-t border-gray-700 transition-all duration-300 overflow-hidden
+        `md:hidden ${theme === 'ocean' ? 'bg-[#0b2138]' : 'bg-gray-800'} border-t border-gray-700 text-white transition-all duration-300 overflow-hidden
         ${isMenuOpen ? 'max-h-screen opacity-100' : 'max-h-0 opacity-0'}
       `}>
         <div className="px-4 py-2 space-y-1">
@@ -78,31 +94,24 @@ const Header = ({ activeSection, isMenuOpen, setIsMenuOpen, scrollToSection }) =
               isMobile
             />
           ))}
-          <div className="pt-2 flex items-center space-x-2">
-            {['default', 'synthwave'].map((id) => {
+          <div className="pt-2 grid grid-cols-2 gap-2">
+            {themeOrder.map((id) => {
               const isActive = theme === id;
-              const Icon = id === 'default' ? Sun : Zap;
+              const Icon = themeIcons[id];
               const label = themes[id].label;
 
               return (
                 <button
                   key={id}
                   onClick={() => setTheme(id)}
-                  className={`p-2 rounded-lg border transition-all duration-300 w-full flex items-center justify-center
-                    ${isActive
-                      ? id === 'default'
-                        ? 'bg-blue-600 text-white border-blue-400'
-                        : 'bg-pink-600 text-white border-pink-400'
-                      : 'text-gray-400 border-gray-700 hover:bg-gray-800'}
-                    `}
+                  className={`slant p-2 before:border w-full flex items-center justify-center ${isActive ? activeThemeClasses[id] : inactiveThemeClasses}`}
                   title={label}
                 >
                   <Icon size={18} className="mr-2" />
-                  <span className="text-sm font-medium">{label}</span>
+                  <span className="font-display font-semibold text-xl">{label}</span>
                 </button>
               );
             })}
-
           </div>
         </div>
       </div>

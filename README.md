@@ -1,64 +1,52 @@
 <div align="center">
-  <img alt="Logo" src="https://raw.githubusercontent.com/niwayandm/porto-react/refs/heads/main/public/logo.svg" width="100" />
+  <img alt="Logo" src="https://raw.githubusercontent.com/niwayandm/porto-react/refs/heads/main/public/logo-synth.svg" width="100" />
 </div>
 <h1 align="center">
   niwayandevina.com
 </h1>
 <p align="center">
-  The second iteration of <a href="https://niwayandevina.com/" target="_blank">niwayandevina.com</a> built with React.js and Vite.
+  The portfolio of Ni Wayan Devina Maharani, built with React, Vite and Tailwind CSS.
+  <br />
+  <a href="https://niwayandevina.com/">niwayandevina.com</a>
 </p>
 
 ## Themes
 
-The site includes 2 **built-in themes** that lets users toggle between:
+Two themes, switched from the header. Synthwave is the default.
 
-- **Ocean Theme (Default)** — subtle blues and purples with floating orbs.
-- **Synthwave Theme** — neon pinks and purples with retro triangle accents and a synthwave-style grid background.
+### Synthwave
 
-The theme toggle is available in both desktop and mobile views.
+A striped sunset over a moving grid, in deep purple, pink and cream.
 
-### Ocean Theme:
-![demo](https://raw.githubusercontent.com/niwayandm/porto-react/refs/heads/main/public/demo.png)
+![Synthwave theme](public/demo2.png)
 
-### Synthwave Theme:
-![demo](https://raw.githubusercontent.com/niwayandm/porto-react/refs/heads/main/public/demo2.png)
+### Ocean
 
-You can easily extend the design by modifying the `ThemeContext.jsx` file. Each theme entry includes:
+The same scene in navy and sky blue.
 
-- Gradient colors
-- Text and button styles
-- Accent visibility (e.g., floating dots or synthwave grid)
-- SVG gradient stops
+![Ocean theme](public/demo.png)
 
-Simply add a new object to the `themes` map and hook it into the UI toggle.
+## Features
 
-## Installation and Setup
+- **Projects:** featured work with screenshot slideshows, category filters, paging, and popups with more detail
+- **Photocard:** the About photo animates on hover or tap, differently in each theme
+- **Motion:** entrance animations that switch off when the visitor prefers reduced motion
+- **Responsive:** laid out for phones through wide desktops
+- **Link previews:** Open Graph tags and a preview image
 
-1. **Clone the repository**
+## Getting started
 
-   ```bash
-   git clone https://github.com/niwayandm/porto-react.git
-   cd porto-react
-   ```
+```bash
+git clone https://github.com/niwayandm/porto-react.git
+cd porto-react
+npm install
+npm run dev
+```
 
-2. **Install dependencies**
+Other commands: `npm run build`, `npm run preview` and `npm run lint`.
 
-   ```bash
-   npm install
-   ```
+**Images are not included.** Everything in `public/img/` is kept out of git (because it is my projects), so a fresh clone shows placeholders until you add your own images.
 
-3. **Start the development server**
+## Forking this repo
 
-   ```bash
-   npm run dev
-   ```
-
-4. **Build for production**
-
-   ```bash
-   npm run build
-   ```
-
-## Forking this Repo
-
-You're welcome to use this code for your own website, but **please give proper credit**. This portfolio was built with care and effort. Please don’t just claim this as your own. Just credit me properly by linking back to [niwayandevina.com](https://niwayandevina.com/). Thank you.
+You're welcome to use this code for your own website, but **please give proper credit**. This portfolio was built with care and effort. Please don't just claim this as your own. Credit me by linking back to [niwayandevina.com](https://niwayandevina.com/). Thank you.

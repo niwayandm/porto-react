@@ -6,13 +6,12 @@ const Logo = () => {
 
     const stops = theme === 'synthwave'
         ? [
-            { offset: '0%', color: '#db2777' },
-            { offset: '100%', color: '#9333ea' }
+            { offset: '0%', color: '#fff1dc' },
+            { offset: '100%', color: '#fb64b6' }
         ]
         : [
-            { offset: '0%', color: '#a855f7' },
-            { offset: '50%', color: '#5265e8' },
-            { offset: '100%', color: '#3b82f6' }
+            { offset: '0%', color: '#e0f2fe' },
+            { offset: '100%', color: '#38bdf8' }
         ];
 
     return (
