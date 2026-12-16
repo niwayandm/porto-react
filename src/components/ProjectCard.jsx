@@ -1,53 +1,74 @@
-import React from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import ProjectDetails from './ProjectDetails';
+import Slideshow from './Slideshow';
+import Reveal from './Reveal';
 import { useTheme } from '../context/ThemeContext';
 
-const ProjectCard = ({ project, index, isVisible }) => {
+const ProjectCard = ({ project, featured = false, flipped = false }) => {
   const { theme } = useTheme();
+  const accent = theme === 'synthwave' ? 'text-pink-400' : 'text-sky-300';
+
+  const activeColor = theme === 'synthwave' ? 'before:bg-pink-600' : 'before:bg-sky-300';
+  const currentSlide = useRef(0);
+  const [startSlide, setStartSlide] = useState(0);
+  const trackSlide = useCallback((index) => { currentSlide.current = index; }, []);
+  const [showDetails, setShowDetails] = useState(false);
+  const action = 'font-display font-semibold text-xl text-[#fff1dc] underline underline-offset-8 decoration-2 hover:no-underline';
 
   return (
-    <div className={`
-      group bg-gray-800 rounded-xl overflow-hidden border 
-      ${theme === 'synthwave' ? 'border-pink-700 hover:border-pink-400' : 'border-gray-700 hover:border-blue-500'}
-      transition-all duration-500 hover:scale-105 hover:shadow-2xl
-      transform delay-${index * 100}
-      ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}
-    `}>
-      <div className="relative overflow-hidden">
-        <img
-          src={project.image}
-          alt={project.title}
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = "https://placehold.co/600x400?text=Image+Not+Available";
-          }}
-          className="w-full h-48 object-cover transition-transform duration-500 group-hover:scale-110"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        </div>
+    <article className={featured ? 'grid md:grid-cols-12 gap-6 md:gap-10 items-center' : ''}>
+      <div className={featured ? `md:col-span-7 ${flipped ? 'md:order-last' : ''}` : ''}>
+        {featured && project.gallery ? (
+          <Slideshow slides={project.gallery} activeColor={activeColor} hold={showDetails} onSlideChange={trackSlide} />
+        ) : (
+          <div className={`group aspect-video overflow-hidden bg-gray-900 ${featured ? '' : 'mb-4'}`}>
+            <img
+              src={project.image}
+              alt={project.title}
+              loading="lazy"
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = "https://placehold.co/600x400?text=Image+Not+Available";
+              }}
+              className="w-full h-full object-cover object-top motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+            />
+          </div>
+        )}
       </div>
 
-      <div className="p-6">
-        <h3 className={`text-xl font-bold mb-3 transition-colors ${theme === 'synthwave' ? 'text-pink-400 group-hover:text-pink-300' : 'text-blue-400 group-hover:text-blue-300'}`}>
+      <div className={featured ? 'md:col-span-5' : ''}>
+        <p className={`font-display font-medium text-base mb-2 ${accent}`}>{project.category}</p>
+        <h3 className={`font-display font-extrabold uppercase leading-none text-[#fff1dc] mb-3 ${featured ? 'text-4xl md:text-5xl' : 'text-3xl'}`}>
           {project.title}
         </h3>
-        <p className="text-gray-300 mb-4 leading-relaxed">{project.description}</p>
-        <div className="flex flex-wrap gap-2">
-          {project.tech.map((tech, techIndex) => (
-            <span
-              key={techIndex}
-              className={`px-3 py-1 text-sm rounded-full border 
-                ${theme === 'synthwave'
-                  ? 'bg-pink-600/20 text-pink-300 border-pink-500/30'
-                  : 'bg-blue-600/20 text-blue-400 border-blue-600/30'}
-              `}
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
+        <p className={`text-gray-300 leading-relaxed ${featured ? '' : 'text-sm'}`}>{project.description}</p>
+        <p className="mt-3 font-display font-medium text-base text-gray-400">{project.tech.join(' / ')}</p>
+
+        {(project.details || project.link || project.repo) && (
+          <div className="mt-5 flex flex-wrap gap-x-7 gap-y-3">
+            {project.details && (
+              <button type="button" onClick={() => { setStartSlide(featured ? currentSlide.current : 0); setShowDetails(true); }} aria-haspopup="dialog" className={`${action} cursor-pointer`}>
+                Read more
+              </button>
+            )}
+            {project.link && (
+              <a href={project.link} target="_blank" rel="noreferrer" className={action}>Visit site</a>
+            )}
+            {project.repo && (
+              <a href={project.repo} target="_blank" rel="noreferrer" className={action}>View code</a>
+            )}
+          </div>
+        )}
       </div>
-    </div>
+
+      {showDetails && (
+        <ProjectDetails
+          project={project}
+          accent={accent}
+          startSlide={startSlide}
+          onClose={() => setShowDetails(false)} />
+      )}
+    </article>
   );
 };
 

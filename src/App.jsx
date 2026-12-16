@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import './App.css';
 import 'devicon/devicon.min.css';
+import '@fontsource/barlow-condensed/latin-500';
+import '@fontsource/barlow-condensed/latin-600';
+import '@fontsource/barlow-condensed/latin-800';
 
 // Import pages
 import Header from './pages/Header';
@@ -18,7 +21,7 @@ import { useIntersectionObserver } from './hooks/useIntersectionObserver';
 
 const App = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { isVisible, activeSection } = useIntersectionObserver(sections);
+  const { activeSection } = useIntersectionObserver(sections);
 
   const scrollToSection = (sectionId) => {
     setIsMenuOpen(false);
@@ -37,31 +40,12 @@ const App = () => {
         scrollToSection={scrollToSection}
       />
       
-      <Home 
-        isVisible={isVisible}
-        scrollToSection={scrollToSection}
-      />
-      
-      <About 
-        isVisible={isVisible}
-      />
-      
-      <Skills 
-        isVisible={isVisible}
-      />
-      
-      <Resume 
-        isVisible={isVisible}
-      />
-      
-      <Portfolio 
-        isVisible={isVisible}
-      />
-      
-      <Contact 
-        isVisible={isVisible}
-      />
-      
+      <Home scrollToSection={scrollToSection} />
+      <About />
+      <Skills />
+      <Resume />
+      <Portfolio />
+      <Contact />
       <Footer />
     </div>
   );

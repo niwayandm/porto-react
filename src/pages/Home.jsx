@@ -1,72 +1,75 @@
-import React, { useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { contactInfo } from '../data/data';
 
-const floatingDots = Array.from({ length: 18 }, (_, i) => ({
-  id: i,
-  top: `${Math.random() * 90}%`,
-  left: `${Math.random() * 90}%`,
-  size: `${Math.random() * 30 + 10}px`,
-  delay: `${Math.random() * 500}ms`,
-  duration: `${Math.random() * 12 + 6}s`,
-  bg: Math.random() > 0.5 ? 'from-purple-400 to-blue-400' : 'from-blue-500 to-purple-500',
-}));
+// Scene colours for each theme
+const palettes = {
+  synthwave: {
+    sky: ['#0d0221', '#2a0a45', '#0d0221'],
+    sun: ['#ffb45e', '#ee4c7c', '#a10fd1'],
+    stripe: '#1c0536',
+    floor: '#0d0221',
+    grid: 'rgba(255, 0, 255, 0.35)',
+  },
+  ocean: {
+    sky: ['#06121f', '#0d2a45', '#06121f'],
+    sun: ['#e8f6ff', '#7cc4f5', '#3b6fd8'],
+    stripe: '#0b2138',
+    floor: '#06121f',
+    grid: 'rgba(96, 180, 255, 0.35)',
+  },
+};
 
-const Home = ({ isVisible, scrollToSection }) => {
-  const { themeStyles } = useTheme();
+const emailHref = contactInfo.find((c) => c.label === 'Email')?.href;
+
+const Home = ({ scrollToSection }) => {
+  const { theme } = useTheme();
+  const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (!themeStyles || themeStyles.id !== 'synthwave') return;
-
-    const canvas = document.getElementById('synthwave-canvas');
+    const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
+    const colors = palettes[theme];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let w, h, animationId;
 
     const setCanvasSize = () => {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
+      w = canvas.width = canvas.clientWidth;
+      h = canvas.height = canvas.clientHeight;
     };
     setCanvasSize();
-    window.addEventListener('resize', setCanvasSize);
 
     let gridOffset = 0;
-    let time = 0;
 
     // Draw the sun
     const drawSun = () => {
-      const sunX = w / 2;
-      const sunY = h * 0.25;
-      const sunRadius = Math.min(w, h) * 0.08;
+      const narrow = w < 1024;
+      const radius = narrow ? w * 0.22 : Math.min(w * 0.2, h * 0.36);
+      const sunX = w * (narrow ? 0.82 : 0.74);
+      const sunY = narrow ? Math.max(h * 0.22, radius + 80) : h * 0.72 - radius * 0.45; // above the name, clear of the menu
 
-      // Create gradient for sun
-      const gradient = ctx.createRadialGradient(sunX, sunY, 0, sunX, sunY, sunRadius);
-      gradient.addColorStop(0.5, '#ee4c7c');
-      gradient.addColorStop(1, '#c200fb');
+      const gradient = ctx.createLinearGradient(0, sunY - radius, 0, sunY + radius);
+      colors.sun.forEach((color, i) => gradient.addColorStop(i / 2, color));
 
-      // Draw sun circle
       ctx.fillStyle = gradient;
       ctx.beginPath();
-      ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+      ctx.arc(sunX, sunY, radius, 0, Math.PI * 2);
       ctx.fill();
 
-      // Draw horizontal lines through sun
-      ctx.strokeStyle = '#0d0221';
-      ctx.lineWidth = 3;
-      const lineSpacing = sunRadius / 4;
-      for (let i = -3; i <= 3; i++) {
-        const y = sunY + (i * lineSpacing);
-        const lineWidth = Math.sqrt(sunRadius * sunRadius - (i * lineSpacing) * (i * lineSpacing)) * 2;
-        ctx.beginPath();
-        ctx.moveTo(sunX - lineWidth / 2, y);
-        ctx.lineTo(sunX + lineWidth / 2, y);
-        ctx.stroke();
+      // Stripes get thicker towards the bottom, like a cassette-era sunset
+      ctx.save();
+      ctx.clip(); // keep the stripes inside the sun
+      ctx.fillStyle = colors.stripe;
+      for (let i = 0; i < 7; i++) {
+        ctx.fillRect(sunX - radius, sunY - radius * 0.2 + i * radius * 0.16, radius * 2, 2 + i * 1.6);
       }
+      ctx.restore();
     };
 
     // Draw 3D perspective grid
     const gridSpacing = 100;
     const draw3DGrid = () => {
-      const horizonY = h * 0.65;
+      const horizonY = h * 0.72 - 42; // farthest grid line meets the edge of the floor
       const vanishingPointX = w / 2;
       const vanishingPointY = horizonY;
 
@@ -92,7 +95,7 @@ const Home = ({ isVisible, scrollToSection }) => {
 
         const y = vanishingPointY + scale * 275; // ground offset below horizon
 
-        ctx.strokeStyle = 'rgba(255, 0, 255, 0.3)';
+        ctx.strokeStyle = colors.grid;
         ctx.lineWidth = 1;
 
         ctx.beginPath();
@@ -121,7 +124,7 @@ const Home = ({ isVisible, scrollToSection }) => {
           continue;
         }
 
-        ctx.strokeStyle = 'rgba(255, 0, 255, 0.3)';
+        ctx.strokeStyle = colors.grid;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(p0.x, p0.y);
@@ -144,18 +147,16 @@ const Home = ({ isVisible, scrollToSection }) => {
       const deltaTime = (now - lastTime) / 1000; // seconds
       lastTime = now;
 
-      ctx.fillStyle = '#0d0221';
-      ctx.fillRect(0, 0, w, h);
-
-      const bgGradient = ctx.createLinearGradient(0, 0, 0, h);
-      bgGradient.addColorStop(0, '#0d0221');
-      bgGradient.addColorStop(0.5, '#1a0033');
-      bgGradient.addColorStop(1, '#0d0221');
-      ctx.fillStyle = bgGradient;
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      colors.sky.forEach((color, i) => sky.addColorStop(i / 2, color));
+      ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
       drawSun();
-      // drawMountains();
+
+      // The floor hides the lower part of the sun
+      ctx.fillStyle = colors.floor;
+      ctx.fillRect(0, h * 0.72, w, h * 0.28);
 
       // slower speed
       const speed = 2; // units per second
@@ -164,78 +165,51 @@ const Home = ({ isVisible, scrollToSection }) => {
 
       draw3DGrid();
 
-      animationId = requestAnimationFrame(draw);
+      if (!still) animationId = requestAnimationFrame(draw);
     };
 
+    const handleResize = () => {
+      setCanvasSize();
+      if (still) draw();
+    };
+    window.addEventListener('resize', handleResize);
 
     draw();
 
     return () => {
-      window.removeEventListener('resize', setCanvasSize);
+      window.removeEventListener('resize', handleResize);
       if (animationId) cancelAnimationFrame(animationId);
     };
-  }, [themeStyles]);
+  }, [theme]);
+
+  const accent = theme === 'synthwave' ? 'text-pink-400' : 'text-sky-300';
+  const button = theme === 'synthwave' ? 'before:bg-pink-600 hover:before:bg-pink-500 text-white' : 'before:bg-sky-300 hover:before:bg-sky-200 text-[#06121f]';
 
   return (
-    <section id="home" className="min-h-screen flex items-center justify-center relative pt-16 overflow-hidden">
-      {themeStyles.id === 'synthwave' ? (
-        <canvas
-          id="synthwave-canvas"
-          className="absolute inset-0 w-full h-full z-0"
-        />
-      ) : null}
+    <section id="home" className="min-h-screen flex items-center relative pt-16 overflow-hidden">
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 w-full h-full" />
 
-      {themeStyles.showDots && floatingDots.map(dot => (
-        <div
-          key={dot.id}
-          className={`absolute rounded-full animate-float pointer-events-none z-0 bg-gradient-to-br ${dot.bg}`}
-          style={{
-            top: dot.top,
-            left: dot.left,
-            width: dot.size,
-            height: dot.size,
-            animationDelay: dot.delay,
-            animationDuration: dot.duration,
-            opacity: 0.4,
-            filter: 'blur(2px)',
-          }}
-        />
-      ))}
-
-      <div className="text-center z-10 px-4">
-        <div className={`
-          transform transition-all duration-1000 delay-300
-          ${isVisible.home ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}
-        `}>
-          <h1 className={`text-5xl md:text-7xl font-bold leading-tight pb-1 mb-6 bg-gradient-to-r ${themeStyles.gradient} bg-clip-text text-transparent animate-pulse`}>
-            Ni Wayan Devina
+      <div className="relative w-full max-w-7xl mx-auto px-6 lg:px-8 py-10">
+        <div className="max-w-2xl">
+          <h1 className="hero-in font-display font-extrabold uppercase leading-[0.88] text-[#fff1dc] text-[clamp(4rem,22vw,4.5rem)] sm:text-8xl xl:text-9xl">
+            Ni Wayan
+            <span className={`block ${accent}`}>Devina<br />Maharani</span>
           </h1>
-          <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Full Stack Developer crafting experiences with modern technologies
+          <p style={{ animationDelay: '200ms' }} className="hero-in mt-6 font-display font-medium text-xl md:text-2xl text-gray-200">
+            Automation Engineer, AI Engineer, and Full-Stack Developer
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div style={{ animationDelay: '400ms' }} className="hero-in mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 font-display font-semibold text-xl">
             <button
               onClick={() => scrollToSection('portfolio')}
-              className={`group px-8 py-3 ${themeStyles.button} rounded-lg font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl`}
+              className={`slant px-7 py-3 font-semibold ${button}`}
             >
-              View My Work
+              See my projects
             </button>
-            <button
-              onClick={() => scrollToSection('contact')}
-              className={`px-8 py-3 border rounded-lg font-semibold transition-all duration-300 hover:scale-105
-                ${themeStyles.id === 'synthwave'
-                  ? 'border-pink-600 hover:border-pink-400 hover:text-pink-400'
-                  : 'border-gray-600 hover:border-blue-400 hover:text-blue-400'}
-              `}
-            >
-              Get In Touch
-            </button>
+            <a href={emailHref} className="text-[#fff1dc] underline underline-offset-8 decoration-2 hover:no-underline">
+              Email me
+            </a>
           </div>
         </div>
-      </div>
-
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <ChevronDown size={32} className="text-gray-400" />
       </div>
     </section>
   );
